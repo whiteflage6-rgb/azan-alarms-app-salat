@@ -82,7 +82,7 @@ fun SettingsDialog(
       e.printStackTrace()
       isPlayingPreview = false
     }
-  }
+  
 
   AlertDialog(
     onDismissRequest = {
