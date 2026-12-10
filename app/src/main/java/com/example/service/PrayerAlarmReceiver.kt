@@ -11,7 +11,7 @@ import android.media.RingtoneManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import com.example.MainActivity
-import com.example.R
+import com.example.salatshamil.R
 import java.util.Calendar
 
 class PrayerAlarmReceiver : BroadcastReceiver() {
