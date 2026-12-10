@@ -26,11 +26,11 @@ fun SettingsDialog(
 ) {
   val context = LocalContext.current
   val azanOptions = linkedMapOf(
-    "عبد الباسط عبد الصمد" to R.raw.azan1,
-    "أذان الحرم المكي" to R.raw.azan2,
-    "أحمد نعينع" to R.raw.azan3,
-    "مشاري راشد العفاسي" to R.raw.azan4,
-    "محمد إسماعيل" to R.raw.azan5
+    "عبد الباسط عبد الصمد" to R.raw.abed_el_baset,
+    "أذان الحرم المكي" to R.raw.harm_maky,
+    "أحمد نعينع" to R.raw.ahmed_ne3ena3,
+    "مشاري راشد العفاسي" to R.raw.mashary,
+    "محمد إسماعيل" to R.raw.mustafa_ismail
   )
 
   var selectedOption by remember {
