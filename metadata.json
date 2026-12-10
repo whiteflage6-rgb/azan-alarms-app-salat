@@ -1,0 +1,6 @@
+{
+  "name": "أوقات الصلاة الشامل",
+  "description": "تطبيق أوقات الصلاة الشامل مع الأذان والتسبيح والقبلة والمنبهات الدينية وإمساكية الصيام",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
