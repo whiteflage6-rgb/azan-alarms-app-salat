@@ -76,12 +76,13 @@ fun SettingsDialog(
           player.release()
           mediaPlayerInstance = null
         }
-      }
-      mediaPlayerInstance = mp
+    
+      mediaPlayerInstance = mp }
     } catch (e: Exception) {
       e.printStackTrace()
       isPlayingPreview = false
-    }
+  }
+}
   
 
   AlertDialog(
