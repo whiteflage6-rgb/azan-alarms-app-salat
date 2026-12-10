@@ -78,7 +78,7 @@ fun SettingsDialog(
         }
     
       mediaPlayerInstance = mp }
-    } catch (e: Exception) {
+     catch (e: Exception) {
       e.printStackTrace()
       isPlayingPreview = false
   }
