@@ -14,7 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.R
+import com.example.salatshamil
 import com.example.ui.theme.IslamicGreen
 
 @OptIn(ExperimentalMaterial3Api::class)
