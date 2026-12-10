@@ -72,9 +72,9 @@ fun SettingsDialog(
       //  start()
         isPlayingPreview = true
        // setOnCompletionListener { player ->
-          isPlayingPreview = false
-          player.release()
-          mediaPlayerInstance = null
+         // isPlayingPreview = false
+          //player.release()
+         // mediaPlayerInstance = null
         }
     
       mediaPlayerInstance = mp }
