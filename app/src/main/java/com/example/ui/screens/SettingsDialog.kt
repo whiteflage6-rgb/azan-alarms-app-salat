@@ -67,11 +67,11 @@ fun SettingsDialog(
   val playPreview: () -> Unit = {
     stopPreview()
     try {
-      val rawResId = azanOptions[selectedOption] ?: R.raw.azan1
+      val rawResId = azanOptions[selectedOption] ?: R.raw.abed_el_baset
       val mp = MediaPlayer.create(context, rawResId).apply {
-        start()
+      //  start()
         isPlayingPreview = true
-        setOnCompletionListener { player ->
+       // setOnCompletionListener { player ->
           isPlayingPreview = false
           player.release()
           mediaPlayerInstance = null
