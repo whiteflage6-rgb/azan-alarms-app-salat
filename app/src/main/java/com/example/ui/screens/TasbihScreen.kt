@@ -18,11 +18,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -42,7 +41,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -84,7 +82,16 @@ private fun triggerTasbihVibration(context: Context) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TasbihScreen() {
+fun TasbihScreen(
+    tasbihItems: List<String> = emptyList(),
+    currentIndex: Int = 0,
+    count: Int? = null,
+    target: Int? = null,
+    onSelectDhikr: (Int) -> Unit = {},
+    onIncrement: () -> Unit = {},
+    onReset: () -> Unit = {},
+    onSetTarget: (Int) -> Unit = {}
+) {
     val context = LocalContext.current
 
     val lightBackground = Color(0xFFF6F9F7)
@@ -98,26 +105,41 @@ fun TasbihScreen() {
     val textSecondary = Color(0xFF56685D)
     val borderLight = Color(0xFFDDE8E1)
 
-    val azkarList = remember {
-        listOf(
-            "سبحان الله",
-            "الحمد لله",
-            "الله أكبر",
-            "لا إله إلا الله",
-            "أستغفر الله"
-        )
+    val azkarList = remember(tasbihItems) {
+        if (tasbihItems.isNotEmpty()) {
+            tasbihItems
+        } else {
+            listOf(
+                "سبحان الله",
+                "الحمد لله",
+                "الله أكبر",
+                "لا إله إلا الله",
+                "أستغفر الله"
+            )
+        }
     }
     val targetOptions = remember { listOf(33, 100, 500) }
 
-    var selectedDhikr by remember { mutableStateOf(azkarList.first()) }
-    var targetCount by remember { mutableIntStateOf(33) }
-    var currentCount by remember { mutableIntStateOf(0) }
+    var localSelectedIndex by remember { mutableIntStateOf(0) }
+    val activeIndex = if (tasbihItems.isNotEmpty()) {
+        currentIndex.coerceIn(0, (azkarList.size - 1).coerceAtLeast(0))
+    } else {
+        localSelectedIndex.coerceIn(0, (azkarList.size - 1).coerceAtLeast(0))
+    }
+    val selectedDhikr = azkarList.getOrElse(activeIndex) { azkarList.first() }
+
+    var localTargetCount by remember { mutableIntStateOf(33) }
+    val activeTargetCount = target ?: localTargetCount
+
+    var localCurrentCount by remember { mutableIntStateOf(0) }
+    val activeCurrentCount = count ?: localCurrentCount
+
     var completedCycles by remember { mutableIntStateOf(0) }
     var totalTodayCount by remember { mutableIntStateOf(0) }
     var vibrationEnabled by remember { mutableStateOf(true) }
 
-    val progressTarget = if (targetCount > 0) {
-        (currentCount.toFloat() / targetCount.toFloat()).coerceIn(0f, 1f)
+    val progressTarget = if (activeTargetCount > 0) {
+        (activeCurrentCount.toFloat() / activeTargetCount.toFloat()).coerceIn(0f, 1f)
     } else {
         0f
     }
@@ -128,30 +150,34 @@ fun TasbihScreen() {
 
     fun incrementTasbih() {
         totalTodayCount += 1
-        val nextCount = currentCount + 1
-        if (nextCount >= targetCount) {
-            currentCount = 0
+        val nextCount = localCurrentCount + 1
+        if (nextCount >= activeTargetCount) {
+            localCurrentCount = 0
             completedCycles += 1
         } else {
-            currentCount = nextCount
+            localCurrentCount = nextCount
         }
         if (vibrationEnabled) {
             triggerTasbihVibration(context)
         }
+        onIncrement()
     }
 
     fun cycleTarget() {
-        val currentIndex = targetOptions.indexOf(targetCount)
-        val nextIndex = if (currentIndex == -1) 0 else (currentIndex + 1) % targetOptions.size
-        targetCount = targetOptions[nextIndex]
-        if (currentCount >= targetCount) {
-            currentCount = 0
+        val currentIdx = targetOptions.indexOf(activeTargetCount)
+        val nextIndex = if (currentIdx == -1) 0 else (currentIdx + 1) % targetOptions.size
+        val nextTarget = targetOptions[nextIndex]
+        localTargetCount = nextTarget
+        if (localCurrentCount >= nextTarget) {
+            localCurrentCount = 0
         }
+        onSetTarget(nextTarget)
     }
 
     fun resetCounter() {
-        currentCount = 0
+        localCurrentCount = 0
         completedCycles = 0
+        onReset()
     }
 
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
@@ -205,13 +231,14 @@ fun TasbihScreen() {
                         contentPadding = PaddingValues(horizontal = 2.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        items(azkarList) { dhikr ->
-                            val isSelected = dhikr == selectedDhikr
+                        itemsIndexed(azkarList) { index, dhikr ->
+                            val isSelected = index == activeIndex
                             FilterChip(
                                 selected = isSelected,
                                 onClick = {
-                                    selectedDhikr = dhikr
-                                    currentCount = 0
+                                    localSelectedIndex = index
+                                    localCurrentCount = 0
+                                    onSelectDhikr(index)
                                 },
                                 label = {
                                     Text(
@@ -271,13 +298,13 @@ fun TasbihScreen() {
                             color = primaryGreen
                         )
                         Text(
-                            text = currentCount.toString(),
+                            text = activeCurrentCount.toString(),
                             fontSize = 48.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = warmGold
                         )
                         Text(
-                            text = "الهدف: $targetCount / الدورة: ${completedCycles + 1}",
+                            text = "الهدف: $activeTargetCount / الدورة: ${completedCycles + 1}",
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Medium,
                             color = textPrimary
@@ -351,7 +378,7 @@ fun TasbihScreen() {
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.size(6.dp))
-                        Text(text = "الهدف: $targetCount", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text(text = "الهدف: $activeTargetCount", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
                 }
 
