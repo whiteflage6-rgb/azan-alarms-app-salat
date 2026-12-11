@@ -36,6 +36,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -124,7 +125,8 @@ private fun buildCurrentMonthImsakia(
 fun FastingScreen(
     hijriDateText: String = "29 جمادى الآخرة 1448 هـ",
     imsakTime12h: String = "05:11 ص",
-    iftarTime12h: String = "04:55 م"
+    iftarTime12h: String = "04:55 م",
+    externalRecommendations: List<FastingDayItem> = emptyList()
 ) {
     val lightBackground = Color(0xFFF6F9F7)
     val cardSurface = Color(0xFFFFFFFF)
@@ -137,8 +139,8 @@ fun FastingScreen(
     val textSecondary = Color(0xFF56685D)
     val borderLight = Color(0xFFDDE8E1)
 
-    val fastingDays = remember {
-        mutableStateListOf(
+    val defaultFastingDays = remember {
+        listOf(
             FastingDayItem(
                 id = "day_1",
                 title = "صيام الإثنين القادم",
@@ -176,6 +178,17 @@ fun FastingScreen(
                 isFasted = false
             )
         )
+    }
+
+    val fastingDays = remember { mutableStateListOf<FastingDayItem>() }
+
+    LaunchedEffect(externalRecommendations) {
+        fastingDays.clear()
+        if (externalRecommendations.isNotEmpty()) {
+            fastingDays.addAll(externalRecommendations)
+        } else {
+            fastingDays.addAll(defaultFastingDays)
+        }
     }
 
     val monthlySchedule = remember(imsakTime12h, iftarTime12h) {
@@ -383,7 +396,7 @@ fun FastingScreen(
                     }
                 }
 
-                itemsIndexed(fastingDays, key = { _, item -> item.id }) { index, item ->
+                itemsIndexed(fastingDays, key = { idx, item -> "${item.id}_$idx" }) { index, item ->
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(18.dp),
@@ -444,7 +457,9 @@ fun FastingScreen(
                             ) {
                                 IconButton(
                                     onClick = {
-                                        fastingDays[index] = item.copy(isFasted = !item.isFasted)
+                                        if (index in fastingDays.indices) {
+                                            fastingDays[index] = item.copy(isFasted = !item.isFasted)
+                                        }
                                     }
                                 ) {
                                     Icon(
@@ -547,7 +562,9 @@ fun FastingScreen(
                             ) {
                                 IconButton(
                                     onClick = {
-                                        monthlySchedule[index] = entry.copy(isFasted = !entry.isFasted)
+                                        if (index in monthlySchedule.indices) {
+                                            monthlySchedule[index] = entry.copy(isFasted = !entry.isFasted)
+                                        }
                                     }
                                 ) {
                                     Icon(
