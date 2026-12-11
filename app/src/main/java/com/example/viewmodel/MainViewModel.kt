@@ -161,7 +161,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
   private fun schedulePrayerAlarm(prayer: PrayerInfo) {
     try {
-      val (hour, minute) = prayer.rawAlarmHourAndMinute
+      val parts = prayer.time24h.split(":")
+      val hour = parts.getOrNull(0)?.trim()?.toIntOrNull() ?: 5
+      val minute = parts.getOrNull(1)?.trim()?.toIntOrNull() ?: 0
       PrayerAlarmReceiver.scheduleAlarm(getApplication(), prayer.nameArabic, hour, minute)
     } catch (e: Exception) {
       e.printStackTrace()
@@ -183,6 +185,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
   }
 
   fun selectDhikr(index: Int) {
+    if (index !in _tasbihList.indices) return
     _currentDhikrIndex.value = index
     _tasbihTarget.value = _tasbihList[index].defaultTarget
     _tasbihCount.value = 0
