@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -28,7 +27,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.Navigation
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -70,6 +68,7 @@ import java.util.Locale
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
+import kotlin.math.sqrt
 
 private const val KAABA_LAT = 21.422487
 private const val KAABA_LON = 39.826206
@@ -96,7 +95,7 @@ private fun calculateDistanceKm(lat: Double, lon: Double): Int {
 
     val a = sin(dLat / 2) * sin(dLat / 2) +
         cos(rLat1) * cos(rLat2) * sin(dLon / 2) * sin(dLon / 2)
-    val c = 2 * atan2(kotlin.math.sqrt(a), kotlin.math.sqrt(1 - a))
+    val c = 2 * atan2(sqrt(a), sqrt(1 - a))
     return (earthRadiusKm * c).toInt()
 }
 
@@ -120,6 +119,9 @@ fun QiblaScreen(
     cityName: String = "القاهرة، مصر",
     latitude: Double = 30.0444,
     longitude: Double = 31.2357,
+    qiblaAngle: Float? = null,
+    qiblaMode: String = "auto",
+    onSetMode: (String) -> Unit = {},
     onRefreshLocation: () -> Unit = {}
 ) {
     val context = LocalContext.current
@@ -135,8 +137,8 @@ fun QiblaScreen(
     val textSecondary = Color(0xFF56685D)
     val borderLight = Color(0xFFDDE8E1)
 
-    val qiblaBearing = remember(latitude, longitude) {
-        calculateQiblaBearing(latitude, longitude)
+    val qiblaBearing = remember(latitude, longitude, qiblaAngle) {
+        qiblaAngle ?: calculateQiblaBearing(latitude, longitude)
     }
     val distanceKm = remember(latitude, longitude) {
         calculateDistanceKm(latitude, longitude)
@@ -148,7 +150,7 @@ fun QiblaScreen(
     var deviceAzimuth by remember { mutableFloatStateOf(0f) }
     var sensorAvailable by remember { mutableStateOf(true) }
 
-    DisposableEffect(context) {
+    DisposableEffect(context, qiblaMode) {
         val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
         val rotationSensor = sensorManager?.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
             ?: sensorManager?.getDefaultSensor(Sensor.TYPE_ORIENTATION)
@@ -224,7 +226,12 @@ fun QiblaScreen(
                             color = softGreenTint,
                             border = BorderStroke(1.dp, borderLight)
                         ) {
-                            IconButton(onClick = onRefreshLocation) {
+                            IconButton(
+                                onClick = {
+                                    onSetMode(qiblaMode)
+                                    onRefreshLocation()
+                                }
+                            ) {
                                 Icon(
                                     imageVector = Icons.Default.Refresh,
                                     contentDescription = "تحديث الموقع",
@@ -298,7 +305,7 @@ fun QiblaScreen(
                                 color = textSecondary
                             )
                             Text(
-                                text = "${qiblaBearing.toInt()}°",
+                                text = "${String.format(Locale.getDefault(), "%.1f°", qiblaBearing)}",
                                 fontSize = 22.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = primaryGreen
@@ -404,8 +411,8 @@ fun QiblaScreen(
                                 modifier = Modifier.size(20.dp)
                             )
                             Text(
-                                text = "${qiblaBearing.toInt()}°",
-                                fontSize = 36.sp,
+                                text = String.format(Locale.getDefault(), "%.1f°", qiblaBearing),
+                                fontSize = 34.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = primaryGreen
                             )
