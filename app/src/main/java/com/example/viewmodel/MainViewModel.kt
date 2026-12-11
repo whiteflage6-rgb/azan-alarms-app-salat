@@ -159,11 +159,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
   }
 
-  private fun schedulePrayerAlarm(prayer: PrayerInfo) {
+    private fun schedulePrayerAlarm(prayer: PrayerInfo) {
     try {
-      val parts = prayer.time24h.split(":")
-      val hour = parts.getOrNull(0)?.trim()?.toIntOrNull() ?: 5
-      val minute = parts.getOrNull(1)?.trim()?.toIntOrNull() ?: 0
+      val (hour, minute) = prayer.rawAlarmHourAndMinute
       PrayerAlarmReceiver.scheduleAlarm(getApplication(), prayer.nameArabic, hour, minute)
     } catch (e: Exception) {
       e.printStackTrace()
