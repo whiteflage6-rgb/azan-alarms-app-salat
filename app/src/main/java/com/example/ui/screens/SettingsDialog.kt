@@ -1,14 +1,36 @@
 package com.example.ui.screens
 
 import android.media.MediaPlayer
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.VolumeUp
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -42,25 +64,21 @@ fun SettingsDialog(
   var mediaPlayerInstance by remember { mutableStateOf<MediaPlayer?>(null) }
   var expanded by remember { mutableStateOf(false) }
 
-  DisposableEffect(Unit) {
-    onDispose {
-      try {
-        mediaPlayerInstance?.stop()
-        mediaPlayerInstance?.release()
-      } catch (e: Exception) {
-        e.printStackTrace()
-      }
-    }
-  }
-
   val stopPreview: () -> Unit = {
     try {
       mediaPlayerInstance?.stop()
       mediaPlayerInstance?.release()
-      mediaPlayerInstance = null
-      isPlayingPreview = false
     } catch (e: Exception) {
       e.printStackTrace()
+    } finally {
+      mediaPlayerInstance = null
+      isPlayingPreview = false
+    }
+  }
+
+  DisposableEffect(Unit) {
+    onDispose {
+      stopPreview()
     }
   }
 
@@ -68,22 +86,25 @@ fun SettingsDialog(
     stopPreview()
     try {
       val rawResId = azanOptions[selectedOption] ?: R.raw.abed_el_baset
-      val mp = MediaPlayer.create(context, rawResId).apply {
-      //  start()
-        isPlayingPreview = true
-       // setOnCompletionListener { player ->
-         // isPlayingPreview = false
-          //player.release()
-         // mediaPlayerInstance = null
+      val mp = MediaPlayer.create(context, rawResId)?.apply {
+        setOnCompletionListener { player ->
+          try {
+            player.release()
+          } catch (e: Exception) {
+            e.printStackTrace()
+          }
+          mediaPlayerInstance = null
+          isPlayingPreview = false
         }
-    
-      mediaPlayerInstance = mp }
-     catch (e: Exception) {
+        start()
+      }
+      mediaPlayerInstance = mp
+      isPlayingPreview = mp != null
+    } catch (e: Exception) {
       e.printStackTrace()
-      isPlayingPreview = false
+      stopPreview()
+    }
   }
-}
-  
 
   AlertDialog(
     onDismissRequest = {
