@@ -41,6 +41,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -64,6 +65,8 @@ data class ReminderItem(
 @Composable
 fun RemindersScreen(
     hijriDateText: String = "29 جمادى الآخرة 1448 هـ",
+    externalReminders: List<ReminderItem> = emptyList(),
+    onToggleExternalReminder: (String) -> Unit = {},
     onAddReminderClick: () -> Unit = {}
 ) {
     val lightBackground = Color(0xFFF6F9F7)
@@ -77,14 +80,25 @@ fun RemindersScreen(
     val textSecondary = Color(0xFF56685D)
     val borderLight = Color(0xFFDDE8E1)
 
-    val reminders = remember {
-        mutableStateListOf(
+    val defaultReminders = remember {
+        listOf(
             ReminderItem("morning_azkar", "أذكار الصباح", "06:00", isEnabled = true),
             ReminderItem("evening_azkar", "أذكار المساء", "17:00", isEnabled = true),
             ReminderItem("surah_mulk", "قراءة سورة الملك", "21:00", isEnabled = false),
             ReminderItem("qiyam_layl", "قيام الليل", "03:00", isEnabled = false),
             ReminderItem("istighfar_tahajjud", "الاستغفار والتهجد", "04:30", isEnabled = false)
         )
+    }
+
+    val reminders = remember { mutableStateListOf<ReminderItem>() }
+
+    LaunchedEffect(externalReminders) {
+        reminders.clear()
+        if (externalReminders.isNotEmpty()) {
+            reminders.addAll(externalReminders)
+        } else {
+            reminders.addAll(defaultReminders)
+        }
     }
 
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
@@ -250,7 +264,9 @@ fun RemindersScreen(
                                 ) {
                                     IconButton(
                                         onClick = {
-                                            reminders.removeAt(index)
+                                            if (index in reminders.indices) {
+                                                reminders.removeAt(index)
+                                            }
                                         }
                                     ) {
                                         Icon(
@@ -265,7 +281,10 @@ fun RemindersScreen(
                                 Switch(
                                     checked = item.isEnabled,
                                     onCheckedChange = { isChecked ->
-                                        reminders[index] = item.copy(isEnabled = isChecked)
+                                        if (index in reminders.indices) {
+                                            reminders[index] = item.copy(isEnabled = isChecked)
+                                        }
+                                        onToggleExternalReminder(item.id)
                                     },
                                     colors = SwitchDefaults.colors(
                                         checkedThumbColor = Color.White,
